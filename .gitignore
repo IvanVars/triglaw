@@ -1,8 +1,10 @@
 .lake/
 .cache/
+data/pisrs-overlay-2026-12-30/acts/
 __pycache__/
 *.pyc
 logs/
 .DS_Store
 index.md
+handoff.md
 

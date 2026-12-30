@@ -1,0 +1,375 @@
+{
+  "as_of": "2026-12-30",
+  "gazette_check": {
+    "2026-12-29": {
+      "total_items": 14,
+      "laws": []
+    },
+    "2026-12-30": {
+      "total_items": 12,
+      "laws": []
+    }
+  },
+  "repealed": [
+    {
+      "id": "ZAKO8381",
+      "short_name": "ZZSISZ",
+      "title": "Zakon o zagotavljanju finančnih sredstev za investicije v slovensko zdravstvo v letih od 2021 do 2031 (ZZSISZ)",
+      "semafor": "Neveljaven predpis",
+      "velja_do": "2026-12-01"
+    },
+    {
+      "id": "ZAKO9331",
+      "short_name": "ZSFZRB",
+      "title": "Zakon o Skladu za financiranje zdravljenja redkih bolezni (ZSFZRB)",
+      "semafor": "Neveljaven predpis",
+      "velja_do": "2026-10-09"
+    }
+  ],
+  "updated": [
+    {
+      "id": "ZAKO2008",
+      "kind": "zakon",
+      "short_name": "SZ-1",
+      "title": "Stanovanjski zakon (SZ-1)",
+      "in_force": "2003-10-14",
+      "npb": "NPB 18",
+      "npb_id": 689598419,
+      "clen_files": 228,
+      "rel_dir": "acts/ZAKO2008"
+    },
+    {
+      "id": "ZAKO227",
+      "kind": "zakon",
+      "short_name": "ZTPIU",
+      "title": "Zakon o trajnem prenehanju izkoriščanja uranove rude in preprečevanju posledic rudarjenja v Rudniku urana Žirovski vrh (ZTPIU)",
+      "in_force": "1992-08-08",
+      "npb": "NPB 3",
+      "npb_id": 8324793,
+      "clen_files": 12,
+      "rel_dir": "acts/ZAKO227"
+    },
+    {
+      "id": "ZAKO3130",
+      "kind": "zakon",
+      "short_name": "ZOPA",
+      "title": "Zakon o omejevanju porabe alkohola (ZOPA)",
+      "in_force": "2003-03-16",
+      "npb": "NPB 2",
+      "npb_id": 676818163,
+      "clen_files": 24,
+      "rel_dir": "acts/ZAKO3130"
+    },
+    {
+      "id": "ZAKO3225",
+      "kind": "zakon",
+      "short_name": "ZDU-1",
+      "title": "Zakon o državni upravi (ZDU-1)",
+      "in_force": "2002-06-29",
+      "npb": "NPB 26",
+      "npb_id": 689024827,
+      "clen_files": 88,
+      "rel_dir": "acts/ZAKO3225"
+    },
+    {
+      "id": "ZAKO365",
+      "kind": "zakon",
+      "short_name": "ZGZH",
+      "title": "Zakon o grbu, zastavi in himni Republike Slovenije ter o slovenski narodni zastavi (ZGZH)",
+      "in_force": "1994-11-11",
+      "npb": "NPB 1",
+      "npb_id": 676922541,
+      "clen_files": 32,
+      "rel_dir": "acts/ZAKO365"
+    },
+    {
+      "id": "ZAKO3721",
+      "kind": "zakon",
+      "short_name": "ZPSRPPP",
+      "title": "Zakon o poroštvu Republike Slovenije za obveznosti Univerze v Ljubljani, Univerze v Mariboru, Univerze na Primorskem in Javnega zavoda Študentski domovi v Ljubljani iz naslova kreditov, najetih za sofinanciranje razširitve in posodobitve prostorskih pogojev in tehnološke opremljenosti ter gradnjo in prenovo študentskih bivalnih zmogljivosti (ZPSRPPP)",
+      "in_force": "2003-08-27",
+      "npb": "NPB 2",
+      "npb_id": 11489160,
+      "clen_files": 8,
+      "rel_dir": "acts/ZAKO3721"
+    },
+    {
+      "id": "ZAKO4291",
+      "kind": "zakon",
+      "short_name": "ZGD-1",
+      "title": "Zakon o gospodarskih družbah (ZGD-1)",
+      "in_force": "2006-05-04",
+      "npb": "NPB 25",
+      "npb_id": 685974820,
+      "clen_files": 829,
+      "rel_dir": "acts/ZAKO4291"
+    },
+    {
+      "id": "ZAKO541",
+      "kind": "zakon",
+      "short_name": "ZKZ",
+      "title": "Zakon o kmetijskih zemljiščih (ZKZ)",
+      "in_force": "1996-10-26",
+      "npb": "NPB 21",
+      "npb_id": 669758863,
+      "clen_files": 143,
+      "rel_dir": "acts/ZAKO541"
+    },
+    {
+      "id": "ZAKO5706",
+      "kind": "zakon",
+      "short_name": "ZRud-1",
+      "title": "Zakon o rudarstvu (ZRud-1)",
+      "in_force": "2010-08-10",
+      "npb": "NPB 10",
+      "npb_id": 689158807,
+      "clen_files": 175,
+      "rel_dir": "acts/ZAKO5706"
+    },
+    {
+      "id": "ZAKO5801",
+      "kind": "zakon",
+      "short_name": "ZSRR-2",
+      "title": "Zakon o spodbujanju skladnega regionalnega razvoja (ZSRR-2)",
+      "in_force": "2011-03-19",
+      "npb": "NPB 5",
+      "npb_id": 676885742,
+      "clen_files": 46,
+      "rel_dir": "acts/ZAKO5801"
+    },
+    {
+      "id": "ZAKO6591",
+      "kind": "zakon",
+      "short_name": "ZIJZ-1",
+      "title": "Zakon o investicijah v javne zdravstvene zavode, katerih ustanovitelj je Republika Slovenija (ZIJZ-1)",
+      "in_force": "2015-11-28",
+      "npb": "NPB 1",
+      "npb_id": 676647165,
+      "clen_files": 9,
+      "rel_dir": "acts/ZAKO6591"
+    },
+    {
+      "id": "ZAKO7086",
+      "kind": "zakon",
+      "short_name": "ZJN-3",
+      "title": "Zakon o javnem naročanju (ZJN-3)",
+      "in_force": "2016-04-01",
+      "npb": "NPB 9",
+      "npb_id": 689552329,
+      "clen_files": 122,
+      "rel_dir": "acts/ZAKO7086"
+    },
+    {
+      "id": "ZAKO7375",
+      "kind": "zakon",
+      "short_name": "ZLD-1",
+      "title": "Zakon o lekarniški dejavnosti (ZLD-1)",
+      "in_force": "2017-01-27",
+      "npb": "NPB 5",
+      "npb_id": 686079402,
+      "clen_files": 131,
+      "rel_dir": "acts/ZAKO7375"
+    },
+    {
+      "id": "ZAKO8899",
+      "kind": "zakon",
+      "short_name": "PoZ",
+      "title": "Podnebni zakon (PoZ)",
+      "in_force": "2025-08-09",
+      "npb": "NPB 1",
+      "npb_id": 689623226,
+      "clen_files": 154,
+      "rel_dir": "acts/ZAKO8899"
+    },
+    {
+      "id": "ZAKO9323",
+      "kind": "zakon",
+      "short_name": "ZIPRS2627",
+      "title": "Zakon o izvrševanju proračunov Republike Slovenije za leti 2026 in 2027 (ZIPRS2627)",
+      "in_force": "2025-11-29",
+      "npb": "NPB 3",
+      "npb_id": 676882677,
+      "clen_files": 81,
+      "rel_dir": "acts/ZAKO9323"
+    },
+    {
+      "id": "ZAKO9338",
+      "kind": "zakon",
+      "short_name": "ZDIUPZ",
+      "title": "Zakon o dodatnih interventnih ukrepih na področju zdravstva (ZDIUPZ)",
+      "in_force": "2025-12-27",
+      "npb": "NPB 2",
+      "npb_id": 686573819,
+      "clen_files": 45,
+      "rel_dir": "acts/ZAKO9338"
+    }
+  ],
+  "added": [
+    {
+      "id": "ZAKO9457",
+      "kind": "zakon",
+      "short_name": "ZIUVSBP",
+      "title": "Zakon o izvajanju Uredbe (EU) o vzpostavitvi sistema Eurodac za primerjavo biometričnih podatkov (ZIUVSBP)",
+      "in_force": "2026-07-02",
+      "npb": "Osnovni",
+      "npb_id": 592588700,
+      "clen_files": 6,
+      "rel_dir": "acts/ZAKO9457"
+    },
+    {
+      "id": "ZAKO9493",
+      "kind": "zakon",
+      "short_name": "MPSSEA",
+      "title": "Zakon o ratifikaciji Pogodbe o prijateljstvu in sodelovanju v jugovzhodni Aziji, Protokola o spremembi Pogodbe o prijateljstvu in sodelovanju v jugovzhodni Aziji, Drugega protokola o spremembi Pogodbe o prijateljstvu in sodelovanju v jugovzhodni Aziji in Tretjega protokola o spremembi Pogodbe o prijateljstvu in sodelovanju v jugovzhodni Aziji (MPSSEA)",
+      "in_force": "2026-07-24",
+      "npb": "Osnovni",
+      "npb_id": 602823693,
+      "clen_files": 4,
+      "rel_dir": "acts/ZAKO9493"
+    },
+    {
+      "id": "ZAKO9497",
+      "kind": "zakon",
+      "short_name": "ZIUSPEVR",
+      "title": "Zakon o izvajanju Uredbe (EU) o ustanovitvi Skupnega podjetja za evropsko visokozmogljivostno računalništvo (ZIUSPEVR)",
+      "in_force": "2026-07-24",
+      "npb": "Osnovni",
+      "npb_id": 603243153,
+      "clen_files": 4,
+      "rel_dir": "acts/ZAKO9497"
+    },
+    {
+      "id": "ZAKO9593",
+      "kind": "zakon",
+      "short_name": "ZZUPPODG",
+      "title": "Zakon o začasnih ukrepih za zaščito prehranske in prometne oskrbe pred draginjo goriv (ZZUPPODG)",
+      "in_force": "2026-09-20",
+      "npb": "NPB 1",
+      "npb_id": 673575862,
+      "clen_files": 28,
+      "rel_dir": "acts/ZAKO9593"
+    },
+    {
+      "id": "ZAKO9587",
+      "kind": "zakon",
+      "short_name": "ZZUUIDO",
+      "title": "Zakon o začasnih ukrepih za učinkovitejše izvajanje sistema dolgotrajne oskrbe (ZZUUIDO)",
+      "in_force": "2026-09-27",
+      "npb": "Osnovni",
+      "npb_id": 644287906,
+      "clen_files": 19,
+      "rel_dir": "acts/ZAKO9587"
+    },
+    {
+      "id": "ZAKO9526",
+      "kind": "zakon",
+      "short_name": "MCETACAEU",
+      "title": "Zakon o ratifikaciji Celovitega gospodarskega in trgovinskega sporazuma (CETA) med Kanado na eni strani ter Evropsko unijo in njenimi državami članicami na drugi strani (MCETACAEU)",
+      "in_force": "2026-10-22",
+      "npb": "Osnovni",
+      "npb_id": 650884173,
+      "clen_files": 4,
+      "rel_dir": "acts/ZAKO9526"
+    },
+    {
+      "id": "ZAKO9603",
+      "kind": "zakon",
+      "short_name": "ZJSNZRB",
+      "title": "Zakon o Javnem skladu za napredno zdravljenje redkih bolezni (ZJSNZRB)",
+      "in_force": "2026-10-09",
+      "npb": "Osnovni",
+      "npb_id": 651456166,
+      "clen_files": 34,
+      "rel_dir": "acts/ZAKO9603"
+    },
+    {
+      "id": "ZAKO9628",
+      "kind": "zakon",
+      "short_name": "ZPotK-3",
+      "title": "Zakon o potrošniških kreditih (ZPotK-3)",
+      "in_force": "2026-10-30",
+      "npb": "Osnovni",
+      "npb_id": 661402524,
+      "clen_files": 157,
+      "rel_dir": "acts/ZAKO9628"
+    },
+    {
+      "id": "ZAKO9630",
+      "kind": "zakon",
+      "short_name": "ZVUIRNTO",
+      "title": "Zakon o vzpostavitvi okvira ukrepov glede izrednih razmer na notranjem trgu in njegovi odpornosti (ZVUIRNTO)",
+      "in_force": "2026-10-30",
+      "npb": "Osnovni",
+      "npb_id": 661388432,
+      "clen_files": 22,
+      "rel_dir": "acts/ZAKO9630"
+    },
+    {
+      "id": "ZAKO9618",
+      "kind": "zakon",
+      "short_name": "ZZSISZ-1",
+      "title": "Zakon o zagotavljanju finančnih sredstev za investicije v slovensko zdravstvo (ZZSISZ-1)",
+      "in_force": "2026-12-01",
+      "npb": "Osnovni",
+      "npb_id": 676855444,
+      "clen_files": 10,
+      "rel_dir": "acts/ZAKO9618"
+    },
+    {
+      "id": "ZAKO9611",
+      "kind": "zakon",
+      "short_name": "ZIPRS2728",
+      "title": "Zakon o izvrševanju proračunov Republike Slovenije za leti 2027 in 2028 (ZIPRS2728)",
+      "in_force": "2026-12-01",
+      "npb": "Osnovni",
+      "npb_id": 677574481,
+      "clen_files": 76,
+      "rel_dir": "acts/ZAKO9611"
+    },
+    {
+      "id": "ZAKO9665",
+      "kind": "zakon",
+      "short_name": "BCNODO",
+      "title": "Zakon o ratifikaciji Sporazuma med Vlado Republike Slovenije in Vlado Posebnega upravnega območja Ljudske republike Kitajske Hongkong o odpravi dvojnega obdavčevanja v zvezi z davki od dohodka ter o preprečevanju davčnih utaj in izogibanja davkom, s protokolom (BCNODO)",
+      "in_force": "2026-12-15",
+      "npb": "Osnovni",
+      "npb_id": 678443678,
+      "clen_files": 33,
+      "rel_dir": "acts/ZAKO9665"
+    },
+    {
+      "id": "ZAKO9616",
+      "kind": "zakon",
+      "short_name": "MSKOP43",
+      "title": "Zakon o ratifikaciji Spremembe drugega odstavka 43. člena Konvencije o otrokovih pravicah (MSKOP43)",
+      "in_force": "2026-12-15",
+      "npb": "Osnovni",
+      "npb_id": 676978765,
+      "clen_files": 4,
+      "rel_dir": "acts/ZAKO9616"
+    },
+    {
+      "id": "ZAKO9669",
+      "kind": "zakon",
+      "short_name": "ZPDZV",
+      "title": "Zakon o povečanju dostopnosti zdravstvenega varstva (ZPDZV)",
+      "in_force": "2026-12-19",
+      "npb": "Osnovni",
+      "npb_id": 685940110,
+      "clen_files": 38,
+      "rel_dir": "acts/ZAKO9669"
+    },
+    {
+      "id": "ZAKO9578",
+      "kind": "zakon",
+      "short_name": "ZPO2TDKL",
+      "title": "Zakon o poroštvu Republike Slovenije za obveznosti družbe 2TDK, d. o. o., iz naslova kreditov in dolžniških vrednostnih papirjev, najetih oziroma izdanih za financiranje izgradnje vzporednega levega tira železniške proge Divača–Koper (ZPO2TDKL)",
+      "in_force": "2026-12-25",
+      "npb": "Osnovni",
+      "npb_id": 688276860,
+      "clen_files": 11,
+      "rel_dir": "acts/ZAKO9578"
+    }
+  ],
+  "skipped": []
+}

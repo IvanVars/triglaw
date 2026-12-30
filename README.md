@@ -1,24 +1,24 @@
-# lean-slovenian-law
+# [Triglaw](https://github.com/IvanVars/triglaw)
 
-Every Slovenian national act in force on `2026-12-10` (1,975 acts, from the Ustava to laws and decrees) turned into Lean 4 data: its structure and its cross-references. The Lean 4 proof kernel (`v4.36.0`, core Lean only, `by decide +kernel`, no Mathlib, no `native_decide`, no `sorry`, no axioms) mechanically checks every extracted reference and proves, per act, the exact list of references that point to missing or repealed articles.
+Every Slovenian national act in force on `2026-12-30` (1,989 acts, from the Ustava to laws and decrees) turned into Lean 4 data: its structure and its cross-references. The Lean 4 proof kernel (`v4.36.0`, core Lean only, `by decide +kernel`, no Mathlib, no `native_decide`, no `sorry`, no axioms) mechanically checks every extracted reference and proves, per act, the exact list of references that point to missing or repealed articles.
 
-Follows the methodology of [`degrootruben/lean-dutch-law`](https://github.com/degrootruben/lean-dutch-law), [`richardsondx/lean-canadian-law`](https://github.com/richardsondx/lean-canadian-law), and [`lexifina/lean-us-law`](https://github.com/lexifina/lean-us-law).
+Inspired by the Dutch project we found on X.com. Follows the methodology of [`degrootruben/lean-dutch-law`](https://github.com/degrootruben/lean-dutch-law), [`richardsondx/lean-canadian-law`](https://github.com/richardsondx/lean-canadian-law), and [`lexifina/lean-us-law`](https://github.com/lexifina/lean-us-law).
 
 > **Disclaimer:** This is **not** an official version of Slovenian law. It is an open-source research project built from public unofficial consolidated texts (NPB), and it can contain parser errors. For authoritative legal text, always consult [Uradni list Republike Slovenije](https://www.uradni-list.si) and [PISRS](https://pisrs.si).
 
-## In one minute (`2026-12-10`)
+## In one minute (`2026-12-30`)
 
 Every figure below comes directly from [`results/counts.json`](results/counts.json):
 
-- **1,975** in-force Slovenian national acts formalised across **40** data shards (`SiLaw/D/`) and **14** proof shards (`SiLaw/C/`).
-- **74,238** articles parsed (**70,970** active, **3,268** repealed placeholders).
-- **37,244** cross-references mechanically verified by Lean 4 (**35,653** internal, **1,591** external across acts), plus **235** EU law citations detected separately.
-- **336** kernel-proved reference faults:
-  - **172** internal references to repealed articles (`črtan` / `prenehal veljati` / `razveljavljen`)
-  - **91** internal references to non-existent article numbers
-  - **49** external references to repealed articles in another act
-  - **24** external references to non-existent article numbers in another act
-- Full build verified locally in **45 seconds** (`LEAN_NUM_THREADS=4 lake build`, 116 jobs, 0 forbidden constructs).
+- **1,989** in-force Slovenian national acts formalised across **40** data shards (`SiLaw/D/`) and **14** proof shards (`SiLaw/C/`).
+- **76,129** articles parsed (**72,793** active, **3,336** repealed placeholders).
+- **37,900** cross-references mechanically verified by Lean 4 (**36,273** internal, **1,627** external across acts), plus **238** EU law citations detected separately.
+- **236** kernel-proved reference faults (**99.38%** valid):
+  - **177** internal references to repealed articles (`črtan` / `prenehal veljati` / `razveljavljen`)
+  - **7** internal references to non-existent article numbers
+  - **52** external references to repealed articles in another act
+  - **0** external references to non-existent article numbers in another act
+- Full build verified locally (`LEAN_NUM_THREADS=4 lake build`, 116 jobs, 0 forbidden constructs).
 
 Full fault list: [`results/dangling-refs.md`](results/dangling-refs.md) and [`results/dangling-refs.csv`](results/dangling-refs.csv).
 Public visual explorer: [`site/index.html`](site/index.html).
@@ -36,7 +36,7 @@ Public visual explorer: [`site/index.html`](site/index.html).
 
 ```sh
 python3 tools/check_lean_source.py   # 57 Lean files, 0 sorry / native_decide / axioms
-LEAN_NUM_THREADS=4 lake build        # kernel-verifies all 1,975 acts (~45s)
+LEAN_NUM_THREADS=4 lake build        # kernel-verifies all 1,989 acts
 ```
 
 Full reproduction steps with zero API keys: [`REPRODUCE.md`](REPRODUCE.md).

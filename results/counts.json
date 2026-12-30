@@ -1,22 +1,22 @@
 {
-  "snapshot_date": "2026-12-10",
-  "indexed_acts_in_force": 1975,
-  "formalised_acts": 1975,
-  "ratification_acts_skipped_refs": 1257,
+  "snapshot_date": "2026-12-30",
+  "indexed_acts_in_force": 1989,
+  "formalised_acts": 1989,
+  "ratification_acts_skipped_refs": 1261,
   "data_shards": 40,
   "check_shards": 14,
-  "articles_total": 74238,
-  "articles_live": 70970,
-  "articles_repealed": 3268,
-  "internal_refs_checked": 35653,
-  "external_refs_checked": 1591,
-  "eu_refs_detected": 235,
+  "articles_total": 76129,
+  "articles_live": 72793,
+  "articles_repealed": 3336,
+  "internal_refs_checked": 36273,
+  "external_refs_checked": 1627,
+  "eu_refs_detected": 238,
   "faults": {
-    "total": 336,
-    "internal_dangling": 91,
-    "internal_repealed": 172,
+    "total": 236,
+    "internal_dangling": 7,
+    "internal_repealed": 177,
     "external_act_missing": 0,
-    "external_dangling": 24,
-    "external_repealed": 49
+    "external_dangling": 0,
+    "external_repealed": 52
   }
 }

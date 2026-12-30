@@ -20,12 +20,12 @@ from collections import Counter
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Tuple
 
-SNAPSHOT_DATE = "2026-12-10"
+SNAPSHOT_DATE = "2026-12-30"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SHARD_SIZE = 50
 REF_CHUNK_SIZE = 250
 
-# Well-known full-title stems -> PISRS act id
+# Well-known full-title stems -> PISRS act id (codes + acts whose title is not "Zakon o ...")
 EXTERNAL_TITLE_PATTERNS: List[Tuple[re.Pattern[str], str]] = [
     (re.compile(r"\bUstav[aei]\s+Republike\s+Slovenije\b", re.I), "USTA1"),
     (re.compile(r"\bZakon[au]?\s+o\s+gospodarskih\s+družbah\b", re.I), "ZAKO4291"),
@@ -34,6 +34,12 @@ EXTERNAL_TITLE_PATTERNS: List[Tuple[re.Pattern[str], str]] = [
     (re.compile(r"\bZakon[au]?\s+o\s+delovnih\s+razmerjih\b", re.I), "ZAKO5944"),
     (re.compile(r"\bKazensk\w+\s+zakonik\w*\b", re.I), "ZAKO5050"),
     (re.compile(r"\bZakon[au]?\s+o\s+splošnem\s+upravnem\s+postopku\b", re.I), "ZAKO1603"),
+    (re.compile(r"\bStvarnopravn\w+\s+zakonik\w*\b", re.I), "ZAKO3242"),
+    (re.compile(r"\bDružinsk\w+\s+zakonik\w*\b", re.I), "ZAKO7556"),
+    (re.compile(r"\bPomorsk\w+\s+zakonik\w*\b", re.I), "ZAKO2868"),
+    (re.compile(r"\bStanovanjsk\w+\s+zakon[au]?\b", re.I), "ZAKO2008"),
+    (re.compile(r"\bGradben\w+\s+zakon[au]?\b", re.I), "ZAKO8244"),
+    (re.compile(r"\bPodnebn\w+\s+zakon[au]?\b", re.I), "ZAKO8899"),
 ]
 
 EXTERNAL_AFTER_CUE = re.compile(
@@ -76,9 +82,10 @@ EU_CUE = re.compile(
 )
 
 SELF_ACT_CUE = re.compile(
-    r"^\s*(?:tega\s+(?:zakona|zakonika)|te\s+ustave|te\s+uredbe)\b",
+    r"^\s*(?:tega\s+(?:zakona|zakonika)|te\s+ustave)\b",
     re.I,
 )
+SELF_UREDBA_CUE = re.compile(r"^\s*te\s+uredbe\b", re.I)
 
 ORDINAL_WORDS = {
     "prvi": "1", "prvega": "1", "prvem": "1", "prvim": "1", "prvo": "1",
@@ -126,6 +133,31 @@ REL_ART_RE = re.compile(
 
 # Ratification acts (treaties) embed foreign treaty text with its own article numbering.
 RATIFICATION_RE = re.compile(r"^Zakon\s+o\s+ratifikaciji\b", re.I)
+
+MULTI_REPEAL_HEADER_RE = re.compile(
+    r"(\d+(?:\.[a-zčšž]+|[a-zčšž]+)?)\.?\s*člen\s*(\([^)]*\))?",
+    re.I,
+)
+
+KONCNE_ARTICLE_RE = re.compile(
+    r"^[»\s]*(\d+(?:\.[a-zčšž]+|[a-zčšž]+)?)\.\s*člen\b(.*)$",
+    re.I,
+)
+
+REPEAL_CLAUSE_RE = re.compile(
+    r"\b(?:preneh(?:a|ata|ajo)\s+veljati|se\s+črt(?:a|ata|ajo)|ne\s+velj(?:a|ata|ajo)\s+več)\b",
+    re.I,
+)
+
+AMEND_OTHER_HEAD_RE = re.compile(
+    r"(?:V\s+Zakon[au]?\s+o\b|V\s+(?:Kazensk|Obligacijsk|Energetsk|Stanovanjsk|Gradben)\w+|Za\s+\d+(?:\.[a-zčšž]+)?\.?\s*členom\s+[A-ZČŠŽ]{2,})",
+    re.I,
+)
+
+AMEND_VERB_RE = re.compile(
+    r"\bse\b.{0,50}\b(?:spremeni|spremenita|spremenijo|doda|dodata|dodajo|črta|črtata|črtajo|nadomesti|nadomestita|nadomestijo|glasi)\b",
+    re.I,
+)
 
 
 def norm_art_nr(raw: str) -> str:
@@ -217,7 +249,10 @@ class ActData:
     eu_ref_count: int = 0
 
 
-def load_act_catalog(corpus_root: pathlib.Path) -> Dict[str, dict]:
+def load_act_catalog(
+    corpus_root: pathlib.Path,
+    overlay_root: Optional[pathlib.Path] = None,
+) -> Dict[str, dict]:
     paths_json = json.loads((corpus_root / "data" / "paths.json").read_text(encoding="utf-8"))
     slug_to_dir: Dict[str, str] = paths_json.get("paths", {})
     catalog: Dict[str, dict] = {}
@@ -230,6 +265,7 @@ def load_act_catalog(corpus_root: pathlib.Path) -> Dict[str, dict]:
             "title": "Ustava Republike Slovenije (URS)",
             "in_force": "2025-12-01",
             "rel_dir": "ustava/1991/usta1",
+            "act_dir": corpus_root / "ustava" / "1991" / "usta1",
         }
     if (corpus_root / "zakon" / "1992" / "zako185").is_dir():
         catalog["ZAKO185"] = {
@@ -239,6 +275,7 @@ def load_act_catalog(corpus_root: pathlib.Path) -> Dict[str, dict]:
             "title": "Zakon o volitvah v državni zbor (ZVDZ)",
             "in_force": "2024-02-10",
             "rel_dir": "zakon/1992/zako185",
+            "act_dir": corpus_root / "zakon" / "1992" / "zako185",
         }
 
     csv_path = corpus_root / "data" / "veljavni-predpisi.csv"
@@ -261,15 +298,67 @@ def load_act_catalog(corpus_root: pathlib.Path) -> Dict[str, dict]:
                 "title": row.get("naslov", "").strip() or act_id,
                 "in_force": row.get("velja_od", "").strip() or "",
                 "rel_dir": rel_dir,
+                "act_dir": corpus_root / rel_dir,
             }
+
+    # Apply live PISRS overlay (repealed acts removed, amended NPBs updated, newly in-force acts added)
+    if overlay_root and (overlay_root / "manifest.json").exists():
+        manifest = json.loads((overlay_root / "manifest.json").read_text(encoding="utf-8"))
+        for rep in manifest.get("repealed", []):
+            catalog.pop(rep["id"].upper(), None)
+        for upd in manifest.get("updated", []):
+            aid = upd["id"].upper()
+            act_dir = overlay_root / upd["rel_dir"]
+            if aid in catalog and act_dir.is_dir():
+                catalog[aid]["act_dir"] = act_dir
+                if upd.get("short_name"):
+                    catalog[aid]["short_name"] = upd["short_name"]
+                if upd.get("title"):
+                    catalog[aid]["title"] = upd["title"]
+        for add in manifest.get("added", []):
+            aid = add["id"].upper()
+            act_dir = overlay_root / add["rel_dir"]
+            if act_dir.is_dir():
+                catalog[aid] = {
+                    "id": aid,
+                    "kind": add.get("kind", "zakon"),
+                    "short_name": add.get("short_name") or aid,
+                    "title": add.get("title") or aid,
+                    "in_force": add.get("in_force") or "",
+                    "rel_dir": add["rel_dir"],
+                    "act_dir": act_dir,
+                }
+
     return catalog
+
+
+def build_title_patterns(catalog: Dict[str, dict]) -> List[Tuple[re.Pattern[str], str]]:
+    patterns = list(EXTERNAL_TITLE_PATTERNS)
+    seen_ids = {aid for _, aid in patterns}
+    stem_to_ids: Dict[str, List[str]] = {}
+    for aid, m in catalog.items():
+        if aid in seen_ids:
+            continue
+        t = re.sub(r"\s*\([^)]+\)\s*$", "", m["title"]).strip()
+        tl = t.lower()
+        if tl.startswith(("zakon o ratifikaciji", "zakon o sprememb", "zakon o dopolnitv")):
+            continue
+        if tl.startswith("zakon o "):
+            stem = t[len("Zakon o ") :].strip()
+            if len(stem) >= 10:
+                stem_to_ids.setdefault(stem.lower(), []).append(aid)
+    for stem_l, aids in sorted(stem_to_ids.items(), key=lambda kv: -len(kv[0])):
+        if len(aids) == 1:
+            pat = re.compile(rf"\bZakon[au]?\s+o\s+{re.escape(stem_l)}\b", re.I)
+            patterns.append((pat, aids[0]))
+    return patterns
 
 
 def parse_act(
     corpus_root: pathlib.Path,
     meta: dict,
     short_to_id: Dict[str, str],
-    short_names_re: Optional[re.Pattern[str]],
+    title_patterns: List[Tuple[re.Pattern[str], str]],
 ) -> ActData:
     is_rat = bool(RATIFICATION_RE.match(meta["title"]))
     act = ActData(
@@ -281,7 +370,7 @@ def parse_act(
         rel_dir=meta["rel_dir"],
         is_ratification=is_rat,
     )
-    act_dir = corpus_root / meta["rel_dir"]
+    act_dir = meta.get("act_dir") or (corpus_root / meta["rel_dir"])
     clen_files = sorted(act_dir.glob("clen-*.md"))
 
     article_records: List[Tuple[str, bool, str, str]] = []
@@ -323,10 +412,24 @@ def parse_act(
             mh = ARTICLE_HEADER.match(sline)
             if mh:
                 flush_current()
-                current_nr = norm_art_nr(mh.group(1))
-                rest = mh.group(2)
-                current_live = not bool(REPEAL_MARK.search(rest))
-                current_lines = []
+                # Check for merged multi-article lines like "# 9. člen (črtan) 10. člen(prenehal veljati)"
+                multi = list(MULTI_REPEAL_HEADER_RE.finditer(sline[1:].strip()))
+                if len(multi) > 1:
+                    for seg in multi[:-1]:
+                        seg_nr = norm_art_nr(seg.group(1))
+                        seg_note = seg.group(2) or ""
+                        seg_live = not bool(REPEAL_MARK.search(seg_note))
+                        article_records.append((seg_nr, seg_live, "", ""))
+                    last_seg = multi[-1]
+                    current_nr = norm_art_nr(last_seg.group(1))
+                    rest = last_seg.group(2) or ""
+                    current_live = not bool(REPEAL_MARK.search(rest))
+                    current_lines = []
+                else:
+                    current_nr = norm_art_nr(mh.group(1))
+                    rest = mh.group(2)
+                    current_live = not bool(REPEAL_MARK.search(rest))
+                    current_lines = []
                 continue
             if sline.startswith("##"):
                 continue
@@ -349,6 +452,25 @@ def parse_act(
         if nr not in act.art_index:
             act.art_index[nr] = idx
 
+    # Also register transitional/final articles stored in koncne/*.md (not already in clen-*.md)
+    # so valid internal references to transitional articles (e.g. ZDRS Art. 40, ZSDH-1 Art. 79) resolve.
+    kdir = act_dir / "koncne"
+    if kdir.is_dir():
+        for kfp in sorted(kdir.glob("*.md")):
+            ktxt = kfp.read_text(encoding="utf-8")
+            for kline in ktxt.splitlines():
+                km = KONCNE_ARTICLE_RE.match(kline.strip())
+                if not km:
+                    continue
+                knr = norm_art_nr(km.group(1))
+                if knr in act.art_index:
+                    continue
+                krest = km.group(2) or ""
+                klive = not bool(REPEAL_MARK.search(krest))
+                idx = len(act.nodes)
+                act.nodes.append(NodeData(kind="clen", nr=knr, parent=0, live=klive, subs=""))
+                act.art_index[knr] = idx
+
     _, idx_to_code = build_balanced_tree(act.nodes)
     act.node_codes = idx_to_code
 
@@ -363,11 +485,22 @@ def parse_act(
         if not site_live or not body or "člen" not in body.lower():
             continue
         site_label = f"clen {site_nr}"
+        is_amend_other_article = bool(AMEND_OTHER_HEAD_RE.search(body[:260]))
 
         for m in ART_REF_RE.finditer(body):
-            after = body[m.end() : m.end() + 90]
-            before = body[max(0, m.start() - 40) : m.start()]
+            # Skip citations inside Slovenian guillemet quotes »...« (quoted amending text of another statute)
+            prefix_text = body[: m.start()]
+            if prefix_text.count("»") > prefix_text.count("«"):
+                continue
+
+            after = body[m.end() : m.end() + 140]
+            before = body[max(0, m.start() - 50) : m.start()]
+            local_window = body[max(0, m.start() - 100) : min(len(body), m.end() + 70)]
             quote = body[max(0, m.start() - 25) : min(len(body), m.end() + 45)].replace("\n", " ").strip()
+
+            # Skip explicit repeal clauses ("Z dnem uveljavitve tega zakona prenehata veljati 122. in 123. člen SZ-1")
+            if REPEAL_CLAUSE_RE.search(local_window):
+                continue
 
             odst = ""
             if m.group("odst_num"):
@@ -384,7 +517,10 @@ def parse_act(
                 act.eu_ref_count += len(nums)
                 continue
 
-            if SELF_ACT_CUE.match(after):
+            if SELF_ACT_CUE.match(after) or (act.kind == "uredba" and SELF_UREDBA_CUE.match(after)):
+                # In an article amending another statute, skip amending-instruction sentences
+                if is_amend_other_article and AMEND_VERB_RE.search(local_window):
+                    continue
                 for nr in nums:
                     node_idx = act.art_index.get(nr)
                     pos = act.node_codes[node_idx] if node_idx is not None else 0
@@ -393,27 +529,31 @@ def parse_act(
                 continue
 
             ext_target: Optional[str] = None
-            for pat, target_id in EXTERNAL_TITLE_PATTERNS:
-                m_ext = pat.match(after.lstrip())
-                if m_ext:
-                    tail = after.lstrip()[m_ext.end() : m_ext.end() + 30]
-                    if target_id == act.act_id and re.match(r"^\s*\(Uradni\s+list\b", tail, re.I):
-                        ext_target = "__HISTORICAL_PREDECESSOR__"
-                    elif target_id == act.act_id and act.act_id == "ZAKO5050" and site_nr in ("377", "378", "379"):
-                        ext_target = "__HISTORICAL_PREDECESSOR__"
-                    else:
-                        ext_target = target_id
-                    break
+            after_l = after.lstrip()
+            if after_l[:1].lower() in ("z", "u", "o", "k", "s", "d", "p", "g"):
+                for pat, target_id in title_patterns:
+                    m_ext = pat.match(after_l)
+                    if m_ext:
+                        tail = after_l[m_ext.end() : m_ext.end() + 40]
+                        # Skip historical predecessor citations that carry an explicit Uradni list citation
+                        if re.match(r"^\s*\(Uradni\s+list\b", tail, re.I):
+                            ext_target = "__HISTORICAL_PREDECESSOR__"
+                        elif target_id == act.act_id and act.act_id == "ZAKO5050" and site_nr in ("377", "378", "379"):
+                            ext_target = "__HISTORICAL_PREDECESSOR__"
+                        else:
+                            ext_target = target_id
+                        break
 
             if ext_target == "__HISTORICAL_PREDECESSOR__":
                 continue
 
             if ext_target is None and short_to_id:
-                ms = re.match(r"^\s*(?:po\s+|iz\s+|v\s+)?([A-ZČŠŽ][A-ZČŠŽ0-9-]{2,14})\b", after)
+                after_norm = after.replace("\u2011", "-").replace("\u2013", "-")
+                ms = re.match(r"^\s*(?:po\s+|iz\s+|v\s+)?([A-ZČŠŽ][A-ZČŠŽ0-9-]{2,14})\b", after_norm)
                 if ms:
                     cand = ms.group(1)
                     if cand in short_to_id:
-                        tail = after[ms.end() : ms.end() + 25]
+                        tail = after_norm[ms.end() : ms.end() + 25]
                         if short_to_id[cand] == act.act_id and re.match(r"^\s*\(Uradni\s+list\b", tail, re.I):
                             continue
                         ext_target = short_to_id[cand]
@@ -449,6 +589,9 @@ def parse_act(
                     act.irefs.append(IRefData(site=site_label, kind="clen", nr=nr, sub=sub, pos=pos, quote=quote))
 
         for m in REL_ART_RE.finditer(body):
+            prefix_text = body[: m.start()]
+            if prefix_text.count("»") > prefix_text.count("«"):
+                continue
             rel = m.group("rel").lower()
             quote = body[max(0, m.start() - 25) : min(len(body), m.end() + 40)].replace("\n", " ").strip()
             odst = ""
@@ -696,14 +839,14 @@ def emit_check_shard(
 def main() -> int:
     ap = argparse.ArgumentParser(description="Generate Lean 4 formalisation of all Slovenian national laws.")
     ap.add_argument("--corpus", type=pathlib.Path, required=True, help="Path to lexifina/slovenia-law clone.")
+    ap.add_argument("--overlay", type=pathlib.Path, default=None, help="Optional PISRS live overlay directory.")
     ap.add_argument("--ids", nargs="*", default=None, help="Optional subset of PISRS act IDs (default: all in-force acts).")
     args = ap.parse_args()
 
-    catalog = load_act_catalog(args.corpus)
+    catalog = load_act_catalog(args.corpus, args.overlay)
     selected_ids = sorted(catalog.keys()) if not args.ids else [x.upper() for x in args.ids if x.upper() in catalog]
 
     # Build unambiguous short-name map (e.g. ZGD-1, ZVOP-2, ZUP, KZ-1, ZDR-1, ZKP, ZPP...)
-    # Restrict to short names with hyphen+digit or length >= 3 that are unique and ALL-CAPS/alnum
     short_counts = Counter(
         catalog[aid]["short_name"]
         for aid in catalog
@@ -713,15 +856,14 @@ def main() -> int:
     for aid in selected_ids:
         sn = catalog[aid]["short_name"]
         if sn and short_counts[sn] == 1 and re.match(r"^[A-ZČŠŽ][A-ZČŠŽ0-9-]{2,14}$", sn):
-            # Avoid generic words like "URS" collision? URS is unique; skip pure generic "RS" or "EU"
             if sn not in ("RS", "EU", "ES", "EGS", "UL", "UR"):
                 short_to_id[sn] = aid
 
-    short_names_re = None
+    title_patterns = build_title_patterns(catalog)
 
     acts: List[ActData] = []
     for aid in selected_ids:
-        acts.append(parse_act(args.corpus, catalog[aid], short_to_id, short_names_re))
+        acts.append(parse_act(args.corpus, catalog[aid], short_to_id, title_patterns))
 
     acts_by_id = {a.act_id: a for a in acts}
 
@@ -748,10 +890,12 @@ def main() -> int:
         (d_dir / f"{shard_name}.lean").write_text(emit_data_shard(shard_acts), encoding="utf-8")
         d_shards.append(shard_name)
 
-    # Emit sharded C modules (only for acts that have refs)
+    # Emit sharded C modules (only for acts that have refs) + record exact theorem line numbers
     ref_acts = [a for a in acts if a.irefs or a.erefs]
     c_shards: List[str] = []
     all_faults: List[dict] = []
+    proof_loc: Dict[str, List[object]] = {}
+    thm_re = re.compile(r"^theorem\s+a_([A-Z0-9]+)_((?:int|ext)_\d+_(?:faults|repealed|act_faults|node_faults))\s*:")
     for si in range(0, len(ref_acts), SHARD_SIZE):
         shard_name = f"C{si // SHARD_SIZE:05d}"
         shard_acts = ref_acts[si : si + SHARD_SIZE]
@@ -759,6 +903,27 @@ def main() -> int:
         (c_dir / f"{shard_name}.lean").write_text(c_src, encoding="utf-8")
         c_shards.append(shard_name)
         all_faults.extend(shard_faults)
+        # Map each act_id + fault category to its exact Lean 4 theorem file and line number
+        for line_no, ln in enumerate(c_src.splitlines(), 1):
+            tm = thm_re.match(ln)
+            if not tm or "= [] :=" in ln:
+                continue
+            aid, suffix = tm.group(1), tm.group(2)
+            cat_name = None
+            if suffix.startswith("int_") and suffix.endswith("_faults"):
+                cat_name = "internal_dangling"
+            elif suffix.startswith("int_") and suffix.endswith("_repealed"):
+                cat_name = "internal_repealed"
+            elif suffix.startswith("ext_") and suffix.endswith("_act_faults"):
+                cat_name = "external_act_missing"
+            elif suffix.startswith("ext_") and suffix.endswith("_node_faults"):
+                cat_name = "external_dangling"
+            elif suffix.startswith("ext_") and suffix.endswith("_repealed"):
+                cat_name = "external_repealed"
+            if cat_name:
+                key = f"{aid}|{cat_name}"
+                if key not in proof_loc:
+                    proof_loc[key] = [f"SiLaw/C/{shard_name}.lean", line_no]
 
     root_lines = [
         "-- Generated by tools/generate.py. Root module.",
@@ -827,6 +992,7 @@ def main() -> int:
     faults_by_act: Dict[str, int] = Counter(r["act_id"] for r in all_faults)
     web_data = {
         "counts": counts,
+        "proofLoc": proof_loc,
         "faults": all_faults,
         "acts": [
             {
@@ -846,7 +1012,9 @@ def main() -> int:
             for a in acts
         ],
     }
-    (ROOT / "results" / "web-data.json").write_text(json.dumps(web_data, ensure_ascii=False), encoding="utf-8")
+    web_json = json.dumps(web_data, ensure_ascii=False)
+    (ROOT / "results" / "web-data.json").write_text(web_json, encoding="utf-8")
+    (ROOT / "site" / "data.js").write_text("window.SILAW_DATA = " + web_json + ";\n", encoding="utf-8")
 
     print(json.dumps(counts, indent=2, ensure_ascii=False))
     return 0
